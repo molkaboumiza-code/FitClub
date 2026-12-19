@@ -1,0 +1,14 @@
+# Fichiers compilés et dossiers générés par Eclipse / IntelliJ
+bin/
+out/
+*.class
+.metadata/
+.idea/
+*.iml
+# Journal et préférences générés à l'exécution
+logs/
+fitclub.prefs
+# Exports CSV de test
+*.csv
+# Le pilote JDBC se télécharge (voir lib/LISEZMOI.md)
+lib/*.jar
