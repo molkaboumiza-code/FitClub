@@ -112,6 +112,8 @@ public class MainFrame extends JFrame implements ActionListener {
 
         // ===== Pages de l'application (une ligne par page, ajoutées sprint après sprint) =====
         ajouterPage("adherents", "Adhérents", "adherents", new AdherentPanel());
+        // Page « Abonnements » : carte du CardLayout + bouton latéral + menu
+        ajouterPage("abonnements", "Abonnements", "abonnements", new AbonnementPanel());
 
         // Taille initiale et centrage à l'écran
         setSize(1320, 820);
