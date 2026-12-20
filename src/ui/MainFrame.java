@@ -114,11 +114,19 @@ public class MainFrame extends JFrame implements ActionListener {
         ajouterPage("adherents", "Adhérents", "adherents", new AdherentPanel());
         // Page « Abonnements » : carte du CardLayout + bouton latéral + menu
         ajouterPage("abonnements", "Abonnements", "abonnements", new AbonnementPanel());
+        // Page « Activités » : carte du CardLayout + bouton latéral + menu
+        ajouterPage("activites", "Activités", "activites", new ActivitePanel());
+        // Page « Coachs » : carte du CardLayout + bouton latéral + menu
+        ajouterPage("coachs", "Coachs", "coachs", new CoachPanel());
+        // Page « Séances » : carte du CardLayout + bouton latéral + menu
+        ajouterPage("seances", "Séances", "seances", new SeancePanel());
 
         // Taille initiale et centrage à l'écran
         setSize(1320, 820);
         // Centre la fenêtre sur l'écran
         setLocationRelativeTo(null);
+        // Ouvre la fenêtre agrandie (plein écran avec la barre des tâches)
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
         // Affiche la première page ajoutée
         afficherPage(pages.keySet().iterator().next());
     }

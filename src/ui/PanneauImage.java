@@ -66,8 +66,8 @@ public class PanneauImage extends JPanel {
         int l = getWidth();
         // Dimension actuelle du composant
         int h = getHeight();
-        // On limite le dessin à un rectangle arrondi (les coins de la photo sont coupés)
-        g2.setClip(new RoundRectangle2D.Float(0, 0, l, h, rayon, rayon));
+        // On limite le dessin à un rectangle arrondi (les coins de la photo sont coupés) ; clip() = intersection
+        g2.clip(new RoundRectangle2D.Float(0, 0, l, h, rayon, rayon));
         // La photo en mode couverture
         Images.dessinerCouverture(g2, Images.image(image), 0, 0, l, h);
         // Dégradé : noir à 85 % à gauche -> presque transparent aux 2/3
