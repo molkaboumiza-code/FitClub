@@ -124,10 +124,17 @@ public abstract class DialogueFormulaire extends JDialog implements ActionListen
         lbl.setFont(Theme.GRAS);
         // Couleur du texte de lbl
         lbl.setForeground(Theme.TEXTE_SECONDAIRE);
+        // Le champ est placé en HAUT d'un conteneur : si la ligne de la grille est plus haute
+        // (ex : à côté d'un aperçu photo), le champ garde sa hauteur normale au lieu d'être étiré
+        JPanel conteneur = new JPanel(new BorderLayout());
+        // Transparent : on voit le fond de ce qui est derrière
+        conteneur.setOpaque(false);
+        // Place champ en haut (NORTH)
+        conteneur.add(champ, BorderLayout.NORTH);
         // Assemblage du bloc
         bloc.add(lbl, BorderLayout.NORTH);
-        // Place champ au centre (CENTER)
-        bloc.add(champ, BorderLayout.CENTER);
+        // Place conteneur au centre (CENTER)
+        bloc.add(conteneur, BorderLayout.CENTER);
         // Ajout dans la grille
         formulaire.add(bloc);
     }

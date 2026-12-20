@@ -58,6 +58,8 @@ public class AbonnementPanel extends JPanel implements Rafraichissable, ActionLi
     private final BoutonStyle btnRenouveler = new BoutonStyle("Renouveler", "actualiser", BoutonStyle.Variante.SECONDAIRE);
     // Bouton « Résilier »
     private final BoutonStyle btnResilier = new BoutonStyle("Résilier", "supprimer", BoutonStyle.Variante.DANGER);
+    // Bouton « Exporter »
+    private final BoutonStyle btnExporter = new BoutonStyle("Exporter", "exporter", BoutonStyle.Variante.SECONDAIRE);
 
     // Constructeur
     public AbonnementPanel() {
@@ -67,7 +69,7 @@ public class AbonnementPanel extends JPanel implements Rafraichissable, ActionLi
         setOpaque(false);
         // En-tête
         add(Theme.creerEntete("Abonnements", "Mensuel, trimestriel ou annuel : vente, renouvellement et résiliation.",
-                btnResilier, btnRenouveler, btnNouveau), BorderLayout.NORTH);
+                btnExporter, btnResilier, btnRenouveler, btnNouveau), BorderLayout.NORTH);
         // Barre de filtres
         JPanel filtres = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         // Transparent : on voit le fond de ce qui est derrière
@@ -110,6 +112,8 @@ public class AbonnementPanel extends JPanel implements Rafraichissable, ActionLi
         btnRenouveler.addActionListener(this);
         // Le clic sur btnResilier sera traité par actionPerformed de cette classe
         btnResilier.addActionListener(this);
+        // Le clic sur btnExporter sera traité par actionPerformed de cette classe
+        btnExporter.addActionListener(this);
         // Lambda : au clic / changement de cmbEtat, exécute filtrer()
         cmbEtat.addActionListener(e -> filtrer());
         // KeyListener (classe anonyme héritant de KeyAdapter) sur txtRecherche
@@ -168,6 +172,7 @@ public class AbonnementPanel extends JPanel implements Rafraichissable, ActionLi
             // Renvoie null (rien à renvoyer)
             return null;
         }
+        // Renvoie l'objet affiché à cette ligne (ou null)
         return modele.getLigne(table.convertRowIndexToModel(ligne));
     }
 
@@ -192,6 +197,7 @@ public class AbonnementPanel extends JPanel implements Rafraichissable, ActionLi
     private void renouveler() {
         // Elément sélectionné dans le tableau (null + message si aucun)
         Abonnement ab = selection();
+        // ab absent (null)
         if (ab == null) {
             // Sortie immédiate de la méthode
             return;
@@ -224,6 +230,7 @@ public class AbonnementPanel extends JPanel implements Rafraichissable, ActionLi
     private void resilier() {
         // Elément sélectionné dans le tableau (null + message si aucun)
         Abonnement ab = selection();
+        // ab absent (null)
         if (ab == null) {
             // Sortie immédiate de la méthode
             return;
@@ -253,6 +260,7 @@ public class AbonnementPanel extends JPanel implements Rafraichissable, ActionLi
     public void actionPerformed(ActionEvent e) {
         // Composant qui a déclenché l'événement
         Object source = e.getSource();
+        // Clic sur btnNouveau
         if (source == btnNouveau) {
             // Appelle la méthode correspondante de cette classe
             nouveau();
@@ -262,6 +270,14 @@ public class AbonnementPanel extends JPanel implements Rafraichissable, ActionLi
         } else if (source == btnResilier) {
             // Appelle la méthode correspondante de cette classe
             resilier();
+        } else if (source == btnExporter) {
+            // Export des abonnements affichés
+            ExportUI.exporter(this, "fitclub-abonnements.csv",
+                    new String[]{"Adhérent", "Numéro", "Type", "Début", "Fin", "Tarif (DT)", "État"},
+                    modele.getLignes(),
+                    ab -> new Object[]{ab.getAdherent().getNomComplet(), ab.getAdherent().getNumero(),
+                            ab.getType().getLibelle(), Validateur.formater(ab.getDateDebut()),
+                            Validateur.formater(ab.getDateFin()), ab.getTarif(), ab.getEtatAffichage()});
         }
     }
 }

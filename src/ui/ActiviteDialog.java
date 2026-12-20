@@ -11,7 +11,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import javax.swing.ImageIcon;
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JTextField;
 import dao.ActiviteDAO;
 import dao.CoachDAO;
@@ -50,8 +49,6 @@ public class ActiviteDialog extends DialogueFormulaire {
     private final JComboBox<Object> cmbCoach = new JComboBox<>();
     // Liste déroulante cmbImage (contient des String)
     private final JComboBox<String> cmbImage = new JComboBox<>();
-    // Aperçu de la photo
-    private final JLabel lblApercu = new JLabel();
 
     // Constructeur
     public ActiviteDialog(Window parent, Activite existant) throws SQLException {
@@ -73,6 +70,7 @@ public class ActiviteDialog extends DialogueFormulaire {
         Set<String> noms = new TreeSet<>();
         // Liste les fichiers du dossier des photos (null si le dossier n'existe pas)
         File[] fichiers = new File("resources/images").listFiles();
+        // Seulement si fichiers existe
         if (fichiers != null) {
             // Parcourt chaque fichier
             for (File f : fichiers) {
@@ -110,10 +108,8 @@ public class ActiviteDialog extends DialogueFormulaire {
         ajouterChamp("Coach référent", cmbCoach);
         // Ajoute le champ « Photo » au formulaire
         ajouterChamp("Photo", cmbImage);
-        // Ajoute le champ « Aperçu » au formulaire
-        ajouterChamp("Aperçu", lblApercu);
-        // Changement de photo : mise à jour de l'aperçu (lambda)
-        cmbImage.addActionListener(e -> majApercu());
+        // Rendu personnalisé : chaque photo de la liste s'affiche avec sa vignette
+        cmbImage.setRenderer(new RenduVignette());
         // Pré-remplissage
         if (existant != null) {
             // Met à jour le texte de txtNom
@@ -139,16 +135,28 @@ public class ActiviteDialog extends DialogueFormulaire {
                 }
             }
         }
-        // Recalcule l'aperçu
-        majApercu();
     }
 
-    // Affiche une vignette de la photo choisie
-    private void majApercu() {
-        String nom = (String) cmbImage.getSelectedItem();
-        BufferedImage image = (nom == null) ? null : Images.image(nom);
-        // Vignette 160 x 100 px, ou rien si pas d'image
-        lblApercu.setIcon(image == null ? null : new ImageIcon(image.getScaledInstance(160, 100, Image.SCALE_SMOOTH)));
+    /**
+     * Rendu des lignes de la liste des photos : vignette 48 x 30 + nom.
+     * Hérite de DefaultListCellRenderer (qui est un JLabel) : on ajoute simplement une icône.
+     */
+    private static class RenduVignette extends javax.swing.DefaultListCellRenderer {
+        // Appelée pour dessiner chaque élément de la liste
+        @Override
+        public java.awt.Component getListCellRendererComponent(javax.swing.JList<?> liste, Object valeur, int index,
+                                                               boolean selection, boolean focus) {
+            // Rendu standard (texte, couleurs de sélection)
+            super.getListCellRendererComponent(liste, valeur, index, selection, focus);
+            // Image correspondant au nom
+            BufferedImage image = (valeur == null) ? null : Images.image((String) valeur);
+            // Vignette réduite, ou pas d'icône
+            setIcon(image == null ? null : new ImageIcon(image.getScaledInstance(48, 30, Image.SCALE_SMOOTH)));
+            // Espace entre la vignette et le texte
+            setIconTextGap(10);
+            // Renvoie le composant configuré pour qu'il soit dessiné
+            return this;
+        }
     }
 
     // Validation + enregistrement

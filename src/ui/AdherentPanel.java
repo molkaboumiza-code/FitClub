@@ -54,6 +54,8 @@ public class AdherentPanel extends JPanel implements Rafraichissable, ActionList
     private final BoutonStyle btnModifier = new BoutonStyle("Modifier", "modifier", BoutonStyle.Variante.SECONDAIRE);
     // Bouton « Supprimer »
     private final BoutonStyle btnSupprimer = new BoutonStyle("Supprimer", "supprimer", BoutonStyle.Variante.DANGER);
+    // Bouton « Exporter »
+    private final BoutonStyle btnExporter = new BoutonStyle("Exporter", "exporter", BoutonStyle.Variante.SECONDAIRE);
 
     // Constructeur : construction de l'interface
     public AdherentPanel() {
@@ -63,7 +65,7 @@ public class AdherentPanel extends JPanel implements Rafraichissable, ActionList
         setOpaque(false);
         // En-tête de page avec les boutons d'action
         add(Theme.creerEntete("Adhérents", "Gérez les membres du club : coordonnées, état et inscription.",
-                btnSupprimer, btnModifier, btnAjouter), BorderLayout.NORTH);
+                btnExporter, btnSupprimer, btnModifier, btnAjouter), BorderLayout.NORTH);
 
         // Barre de filtres : icône loupe + champ + liste déroulante
         JPanel filtres = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
@@ -111,6 +113,8 @@ public class AdherentPanel extends JPanel implements Rafraichissable, ActionList
         btnModifier.addActionListener(this);
         // Le clic sur btnSupprimer sera traité par actionPerformed de cette classe
         btnSupprimer.addActionListener(this);
+        // Le clic sur btnExporter sera traité par actionPerformed de cette classe
+        btnExporter.addActionListener(this);
         // Recherche instantanée : on filtre à chaque touche relâchée (KeyListener via KeyAdapter)
         txtRecherche.addKeyListener(new KeyAdapter() {
             // Appelée quand une touche est relâchée dans le champ
@@ -219,6 +223,7 @@ public class AdherentPanel extends JPanel implements Rafraichissable, ActionList
     private void supprimer() {
         // Adhérent sélectionné
         Adherent a = selection();
+        // a absent (null)
         if (a == null) {
             // Sortie immédiate de la méthode
             return;
@@ -249,6 +254,7 @@ public class AdherentPanel extends JPanel implements Rafraichissable, ActionList
     public void actionPerformed(ActionEvent e) {
         // getSource() renvoie le composant qui a déclenché l'événement
         Object source = e.getSource();
+        // Clic sur btnAjouter
         if (source == btnAjouter) {
             // Appelle la méthode correspondante de cette classe
             ajouter();
@@ -258,6 +264,13 @@ public class AdherentPanel extends JPanel implements Rafraichissable, ActionList
         } else if (source == btnSupprimer) {
             // Appelle la méthode correspondante de cette classe
             supprimer();
+        } else if (source == btnExporter) {
+            // Exporte les lignes AFFICHEES (donc filtrées) avec le même type de lambda que le tableau
+            ExportUI.exporter(this, "fitclub-adherents.csv",
+                    new String[]{"Numéro", "Nom", "Prénom", "Téléphone", "Email", "Inscription", "État"},
+                    modele.getLignes(),
+                    a -> new Object[]{a.getNumero(), a.getNom(), a.getPrenom(), a.getTelephone(), a.getEmail(),
+                            Validateur.formater(a.getDateInscription()), a.getEtat().getLibelle()});
         }
     }
 }

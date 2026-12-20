@@ -44,6 +44,7 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import util.Journal;
+import util.PreferencesApp;
 
 /**
  * Fenêtre principale : barre latérale de navigation à gauche, pages au centre (CardLayout),
@@ -85,6 +86,7 @@ public class MainFrame extends JFrame implements ActionListener {
         });
         // Icône de la fenêtre (barre des tâches)
         BufferedImage logo = Images.image("logo");
+        // Seulement si logo existe
         if (logo != null) {
             // Icône de la fenêtre et de la barre des tâches
             setIconImage(logo);
@@ -111,6 +113,8 @@ public class MainFrame extends JFrame implements ActionListener {
         setJMenuBar(construireBarreMenus());
 
         // ===== Pages de l'application (une ligne par page, ajoutées sprint après sprint) =====
+        ajouterPage("dashboard", "Tableau de bord", "dashboard", new DashboardPanel());
+        // Page « Adhérents » : carte du CardLayout + bouton latéral + menu
         ajouterPage("adherents", "Adhérents", "adherents", new AdherentPanel());
         // Page « Abonnements » : carte du CardLayout + bouton latéral + menu
         ajouterPage("abonnements", "Abonnements", "abonnements", new AbonnementPanel());
@@ -120,15 +124,22 @@ public class MainFrame extends JFrame implements ActionListener {
         ajouterPage("coachs", "Coachs", "coachs", new CoachPanel());
         // Page « Séances » : carte du CardLayout + bouton latéral + menu
         ajouterPage("seances", "Séances", "seances", new SeancePanel());
+        // Page « Statistiques » : carte du CardLayout + bouton latéral + menu
+        ajouterPage("stats", "Statistiques", "stats", new StatsPanel());
 
-        // Taille initiale et centrage à l'écran
-        setSize(1320, 820);
+        // Préférences sérialisées de la dernière session (taille de fenêtre, dernière page)
+        PreferencesApp prefs = PreferencesApp.get();
+        // Taille mémorisée et centrage à l'écran
+        setSize(prefs.getLargeur(), prefs.getHauteur());
         // Centre la fenêtre sur l'écran
         setLocationRelativeTo(null);
-        // Ouvre la fenêtre agrandie (plein écran avec la barre des tâches)
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
-        // Affiche la première page ajoutée
-        afficherPage(pages.keySet().iterator().next());
+        // Fenêtre agrandie si elle l'était à la fermeture
+        if (prefs.isMaximisee()) {
+            // Fenêtre agrandie
+            setExtendedState(JFrame.MAXIMIZED_BOTH);
+        }
+        // Rouvre la dernière page consultée (ou la première si elle n'existe plus)
+        afficherPage(pages.containsKey(prefs.getDernierePage()) ? prefs.getDernierePage() : pages.keySet().iterator().next());
     }
 
     // ======================= NAVIGATION =======================
@@ -386,6 +397,14 @@ public class MainFrame extends JFrame implements ActionListener {
     private void quitter() {
         // Question Oui / Non
         if (Messages.confirmer(this, "Voulez-vous vraiment quitter FitClub ?")) {
+            // Sauvegarde des préférences (sérialisation de l'objet PreferencesApp)
+            PreferencesApp prefs = PreferencesApp.get();
+            // Mémorise la page affichée
+            prefs.setDernierePage(pageCourante);
+            // Taille actuelle et état agrandi (test du bit MAXIMIZED_BOTH)
+            prefs.setFenetre(getWidth(), getHeight(), (getExtendedState() & JFrame.MAXIMIZED_BOTH) != 0);
+            // Sérialisation dans fitclub.prefs
+            prefs.sauvegarder();
             // Trace dans le journal
             Journal.info("Fermeture de l'application");
             // Libère la fenêtre
